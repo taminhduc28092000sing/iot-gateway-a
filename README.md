@@ -1,4 +1,4 @@
-# 🚀 Tkinter WebSocket + HTTP Client
+# ?? Tkinter WebSocket + HTTP Client
 
 A lightweight Python 3 desktop client built with `tkinter` for testing
 and interacting with servers via **WebSocket** and **HTTP**.
@@ -8,50 +8,28 @@ JSON-based commands, debug APIs, and monitor responses in real time.
 
 ------------------------------------------------------------------------
 
-## ✨ Features
+## ? Features
 
--   🧩 **User-friendly GUI (Tkinter)**
--   ⚡ **WebSocket support**
+-   ?? **User-friendly GUI (Tkinter)**
+-   ? **WebSocket support**
     -   Connect / Disconnect
     -   Send JSON messages
     -   Real-time response logging
--   🌐 **HTTP client**
-    -   Send customizable HTTP requests (method, headers, body)
--   📋 **Command input**
-    -   Paste or edit JSON commands easily
--   🎯 **Quick presets**
-    -   5 selectable default commands for fast testing
--   🪵 **Live logging panel**
-    -   Displays connection status, requests, responses, and errors
--   🧵 **Non-blocking UI**
-    -   WebSocket and HTTP run in background threads
--   ✅ **JSON validation before sending**
+    -   Automatic handshake support when a handshake payload is selected
+-   ?? **HTTP support**
+    -   Send request objects with method, path, headers, body
+-   ?? **Default commands** for faster testing
 
-------------------------------------------------------------------------
-
-## 🗂 Project Structure
-
-	tk_ws_http_client_refactored/
-	├── main.py
-	├── ui.py
-	├── ws_client.py
-	├── http_client.py
-	├── utilities.py
-	├── requirements.txt
-	└── README.md
-
-------------------------------------------------------------------------
-
-## ⚙️ Requirements
+## ?? Requirements
 
 -   Python **3.10+**
 -   tkinter (included with Python, Linux may need python3-tk)
 
 ------------------------------------------------------------------------
 
-## 📦 Installation
+## ?? Installation
 
-``` bash
+```bash
 python -m venv .venv
 source .venv/bin/activate  # or .venv\Scripts\activate on Windows
 pip install -r requirements.txt
@@ -59,33 +37,41 @@ pip install -r requirements.txt
 
 ------------------------------------------------------------------------
 
-## ▶️ Run
+## ? Run
 
-``` bash
+```bash
 python main.py
 ```
 
 ------------------------------------------------------------------------
 
-## 🧪 Usage
+## ?? Usage
 
 ### WebSocket
 
 -   Enter URL: ws://localhost:8765/ws
--   Click Connect → Send → Disconnect
+-   Click Connect ? Send ? Disconnect
+-   When a handshake payload is selected in the command box, the client will automatically send it after connecting.
+-   You can also use the `Handshake` button to resend a handshake after the connection is established.
 
-Example:
+Example handshake JSON:
 
-``` json
+```json
 {
-  "action": "ping",
-  "timestamp": "2026-03-27T12:00:00Z"
+  "type": "handshake",
+  "clientId": "demo-client",
+  "token": "replace-with-token",
+  "capabilities": ["ws", "http"],
+  "sessionMetadata": {
+    "app": "iot-gateway-client",
+    "version": "1.0"
+  }
 }
 ```
 
 ### HTTP
 
-``` json
+```json
 {
   "method": "POST",
   "path": "/api/commands",
@@ -97,7 +83,7 @@ Example:
 
 ------------------------------------------------------------------------
 
-## 🛠 Tech Stack
+## ?? Tech Stack
 
 -   Python
 -   Tkinter
@@ -106,6 +92,6 @@ Example:
 
 ------------------------------------------------------------------------
 
-## 📄 License
+## ?? License
 
 Free to use and modify.

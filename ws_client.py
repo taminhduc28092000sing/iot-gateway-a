@@ -4,6 +4,8 @@ from typing import Callable, Optional
 
 from websocket import WebSocketApp
 
+from utilities import validate_handshake_payload
+
 
 class WebSocketManager:
     def __init__(
@@ -18,8 +20,9 @@ class WebSocketManager:
         self.ws_app = None
         self.ws_thread = None
         self.connected = False
+        self.handshake_payload = None
 
-    def connect(self, ws_url: str) -> None:
+    def connect(self, ws_url: str, handshake_payload: Optional[dict] = None) -> None:
         if self.connected:
             self.logger.log("WebSocket is already connected.")
             return
@@ -28,6 +31,7 @@ class WebSocketManager:
             self.logger.log("WebSocket URL is empty.")
             return
 
+        self.handshake_payload = handshake_payload
         self.logger.log(f"Connecting to WebSocket: {ws_url}")
 
         def run_ws() -> None:
@@ -69,6 +73,19 @@ class WebSocketManager:
         except Exception as exc:
             self.logger.log(f"WebSocket send error: {exc}")
 
+    def send_handshake(self, payload: dict) -> None:
+        if not self.connected or self.ws_app is None:
+            self.logger.log("Cannot send handshake: WebSocket is not connected.")
+            return
+
+        valid, error = validate_handshake_payload(payload)
+        if not valid:
+            self.logger.log(f"Handshake validation failed: {error}")
+            return
+
+        self.logger.log("Sending WebSocket handshake...")
+        self.send_json(payload)
+
     def _set_connected(self, value: bool) -> None:
         self.connected = value
         if self.on_status_change:
@@ -77,6 +94,7 @@ class WebSocketManager:
     def _on_open(self, _ws) -> None:
         self._set_connected(True)
         self.logger.log("WebSocket connected.")
+        self._send_handshake_if_configured()
 
     def _on_message(self, _ws, message: str) -> None:
         if self.on_message:
@@ -90,3 +108,15 @@ class WebSocketManager:
     def _on_close(self, _ws, close_status_code, close_msg) -> None:
         self._set_connected(False)
         self.logger.log(f"WebSocket closed. code={close_status_code}, message={close_msg}")
+
+    def _send_handshake_if_configured(self) -> None:
+        if self.handshake_payload is None:
+            return
+
+        valid, error = validate_handshake_payload(self.handshake_payload)
+        if not valid:
+            self.logger.log(f"Handshake validation failed: {error}")
+            return
+
+        self.logger.log("Sending WebSocket handshake...")
+        self.send_json(self.handshake_payload)
