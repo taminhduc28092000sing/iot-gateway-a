@@ -1,7 +1,18 @@
 from datetime import datetime
 
 
+DEFAULT_HANDSHAKE_COMMAND = {
+    "action": "handshake",
+    "clientId": "iot-device-simulator",
+    "capabilities": ["ping", "login", "subscribe", "echo"],
+    "timestamp": "2026-03-27T12:00:00Z",
+}
+
 DEFAULT_COMMANDS = [
+    {
+        "name": "Handshake",
+        "payload": DEFAULT_HANDSHAKE_COMMAND,
+    },
     {
         "name": "Ping",
         "payload": {

@@ -1,6 +1,7 @@
 import json
 import threading
 from typing import Callable, Optional
+from datetime import datetime
 
 from websocket import WebSocketApp
 
@@ -11,10 +12,12 @@ class WebSocketManager:
         logger,
         on_message: Optional[Callable[[str], None]] = None,
         on_status_change: Optional[Callable[[bool], None]] = None,
+        enable_handshake: bool = True,
     ) -> None:
         self.logger = logger
         self.on_message = on_message
         self.on_status_change = on_status_change
+        self.enable_handshake = enable_handshake
         self.ws_app = None
         self.ws_thread = None
         self.connected = False
@@ -77,6 +80,22 @@ class WebSocketManager:
     def _on_open(self, _ws) -> None:
         self._set_connected(True)
         self.logger.log("WebSocket connected.")
+        if self.enable_handshake:
+            self._send_handshake()
+
+    def _send_handshake(self) -> None:
+        handshake_payload = {
+            "action": "handshake",
+            "clientId": "iot-device-simulator",
+            "capabilities": ["ping", "login", "subscribe", "echo"],
+            "timestamp": datetime.now().isoformat() + "Z",
+        }
+        try:
+            raw_payload = json.dumps(handshake_payload)
+            self.ws_app.send(raw_payload)
+            self.logger.log(f"Sent handshake: {raw_payload}")
+        except Exception as exc:
+            self.logger.log(f"Handshake send error: {exc}")
 
     def _on_message(self, _ws, message: str) -> None:
         if self.on_message:
